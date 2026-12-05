@@ -1,0 +1,860 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Laboratorio de probabilidad discreta</title>
+<style>
+/* Concepto de diseño: cuaderno de laboratorio académico. Papel gris azulado, tinta oscura,
+   un solo azul de trabajo para las barras y un naranja reservado para el valor de X consultado. */
+:root {
+  --bg: #f1f4f7;
+  --surface: #ffffff;
+  --surface-2: #e8edf2;
+  --fg: #16202a;
+  --muted: #475665;
+  --line: #ccd5de;
+  --accent: #0f5f7f;
+  --accent-ink: #ffffff;
+  --mark: #1f7a9c;
+  --mark-sel: #c2410c;
+  --err: #b3261e;
+  --err-bg: #fbe9e7;
+  --note-bg: #e3f0f6;
+  --font-display: Georgia, "Times New Roman", "Liberation Serif", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151b;
+    --surface: #16202a;
+    --surface-2: #1e2b37;
+    --fg: #e8eef3;
+    --muted: #a6b4c1;
+    --line: #2f4050;
+    --accent: #72c4e4;
+    --accent-ink: #0a1a23;
+    --mark: #5bb4d6;
+    --mark-sel: #ff9a5c;
+    --err: #ff9990;
+    --err-bg: #3a1f1d;
+    --note-bg: #1a2e3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151b;
+  --surface: #16202a;
+  --surface-2: #1e2b37;
+  --fg: #e8eef3;
+  --muted: #a6b4c1;
+  --line: #2f4050;
+  --accent: #72c4e4;
+  --accent-ink: #0a1a23;
+  --mark: #5bb4d6;
+  --mark-sel: #ff9a5c;
+  --err: #ff9990;
+  --err-bg: #3a1f1d;
+  --note-bg: #1a2e3b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 var(--font-body);
+  padding-block: 0 40px;
+}
+.wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.45rem, 1rem + 2vw, 2.1rem); }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.1rem; margin-bottom: 10px; }
+p { margin: 0 0 .6em; }
+sub, sup { line-height: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Encabezado */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 22px 20px; }
+.eyebrow { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+.lead { color: var(--muted); max-width: 70ch; margin: 10px 0 0; }
+
+/* Selector de modelo */
+.models { border: 0; padding: 0; margin: 22px 0 18px; min-width: 0; }
+.models legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label {
+  display: inline-block; padding: 9px 18px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); cursor: pointer; font-weight: 600; min-height: 44px; line-height: 24px;
+}
+.seg label:hover { border-color: var(--accent); }
+.seg input:checked + label { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Disposición */
+.layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+@media (max-width: 900px) {
+  .layout { display: flex; flex-direction: column; }
+  .col { display: contents; }
+  #c-par { order: 1; } #c-graf { order: 2; } #c-res { order: 3; } #c-pun { order: 4; }
+  #c-for { order: 5; } #c-tab { order: 6; } #c-ctx { order: 7; }
+}
+
+/* Controles */
+.ctl { margin-bottom: 16px; }
+.ctl label.name { display: block; font-weight: 600; margin-bottom: 6px; }
+.ctl-row { display: flex; gap: 12px; align-items: center; }
+.ctl-row input[type="range"] { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); }
+input[type="number"] {
+  width: 7.5rem; font: 1rem var(--font-num); padding: 7px 9px; min-height: 40px;
+  border: 1px solid var(--muted); border-radius: 5px; background: var(--surface); color: var(--fg);
+}
+input[type="number"][aria-invalid="true"] { border-color: var(--err); border-width: 2px; }
+.hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+.err { color: var(--err); font-size: .88rem; margin: 6px 0 0; font-weight: 600; }
+.err:empty { display: none; }
+.derivado { background: var(--surface-2); border-radius: 6px; padding: 8px 12px; font-size: .92rem; margin: 0 0 14px; }
+.derivado:empty { display: none; }
+button.reset {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+  background: transparent; color: var(--accent); border: 2px solid var(--accent);
+}
+button.reset:hover { background: var(--accent); color: var(--accent-ink); }
+.aviso { margin: 12px 0 0; padding: 0; font-size: .9rem; }
+.aviso:not(:empty) { background: var(--note-bg); border-radius: 6px; padding: 8px 12px; }
+
+/* Gráfico */
+figure { margin: 0; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-box .grid { stroke: var(--line); stroke-width: 1; }
+.chart-box .axis { stroke: var(--fg); stroke-width: 1.4; }
+.chart-box text { fill: var(--fg); font: 13px var(--font-body); }
+.chart-box .tick { fill: var(--muted); font-size: 12px; }
+.chart-box .atitle { font: italic 15px var(--font-display); }
+.chart-box .bar { fill: var(--mark); }
+.chart-box .bar.sel { fill: var(--mark-sel); }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+.swatch { display: inline-block; width: .8em; height: .8em; background: var(--mark-sel); vertical-align: -.05em; margin-right: .3em; border-radius: 2px; }
+
+/* Resultados */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0; }
+.tile { background: var(--surface-2); border-radius: 6px; padding: 10px 14px; min-width: 0; }
+.tile dt { font-size: .85rem; color: var(--muted); margin: 0; }
+.tile dd { margin: 2px 0 0; font: 600 1.25rem var(--font-num); overflow-wrap: anywhere; }
+.tile dd.txt { font: 600 1rem var(--font-body); }
+.nota { color: var(--muted); font-size: .88rem; margin: 10px 0 0; }
+
+/* Consulta puntual */
+.pun-res { font: 600 1.4rem var(--font-num); margin: 10px 0 4px; overflow-wrap: anywhere; }
+
+/* Fórmulas */
+.frow { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.frow:first-of-type { border-top: 0; }
+.flabel { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.fbody { overflow-x: auto; padding: 4px 0; }
+.fbody p { margin: 0; }
+math { font-size: 1.3rem; math-style: normal; }
+.fbody p math, .nota math { font-size: 1.1rem; }
+@media (max-width: 560px) { .frow { grid-template-columns: 1fr; } }
+
+/* Tabla */
+.tabla-wrap { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--muted); font-size: .88rem; padding: 0 0 8px; caption-side: top; }
+thead th { position: sticky; top: 0; background: var(--surface-2); text-align: right; padding: 8px 14px; font-size: .92rem; border-bottom: 1px solid var(--line); }
+thead th:first-child { text-align: left; }
+tbody th, tbody td { padding: 6px 14px; border-bottom: 1px solid var(--line); font-weight: 400; }
+tbody th { text-align: left; }
+tbody td { text-align: right; font-family: var(--font-num); }
+tbody tr.sel th, tbody tr.sel td { background: var(--note-bg); font-weight: 700; }
+tbody tr.cola th, tbody tr.cola td { font-style: italic; border-top: 2px solid var(--muted); }
+
+/* Contexto */
+.ctx h4 { font: 700 .85rem var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+.ctx h4:first-of-type { margin-top: 0; }
+.pregunta { border-left: 4px solid var(--accent); padding: 8px 12px; background: var(--note-bg); border-radius: 0 6px 6px 0; margin: 0; font-weight: 600; }
+ol.secuencia { margin: 0; padding-left: 1.3em; }
+ol.secuencia li { margin-bottom: 4px; }
+
+/* Supuestos y límites */
+.limites { margin-top: 26px; }
+.limites ul { margin: 0; padding-left: 1.2em; }
+.limites li { margin-bottom: 8px; max-width: 85ch; }
+footer { margin-top: 26px; color: var(--muted); font-size: .88rem; }
+footer p { margin: 0 0 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Estadística I · Facultad de Ciencias Económicas · Universidad Nacional de Misiones</p>
+    <h1>Laboratorio virtual de modelos de probabilidad discretos aplicados a las Ciencias Económicas</h1>
+    <p class="lead">Explore las distribuciones de Bernoulli, Binomial, Hipergeométrica y Poisson. Modifique los parámetros y observe de inmediato los cambios en la función de probabilidad, la esperanza matemática y la varianza.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><p class="card">Este laboratorio necesita JavaScript habilitado en el navegador.</p></noscript>
+
+  <fieldset class="models">
+    <legend>Modelo probabilístico</legend>
+    <div class="seg" id="selector">
+      <input type="radio" name="modelo" id="m-bernoulli" value="bernoulli" checked><label for="m-bernoulli">Bernoulli</label>
+      <input type="radio" name="modelo" id="m-binomial" value="binomial"><label for="m-binomial">Binomial</label>
+      <input type="radio" name="modelo" id="m-hipergeometrica" value="hipergeometrica"><label for="m-hipergeometrica">Hipergeométrica</label>
+      <input type="radio" name="modelo" id="m-poisson" value="poisson"><label for="m-poisson">Poisson</label>
+    </div>
+  </fieldset>
+
+  <section aria-labelledby="mod-titulo">
+    <h2 id="mod-titulo">Distribución de Bernoulli</h2>
+
+    <div class="layout">
+      <div class="col">
+        <section class="card" id="c-par" aria-labelledby="h-par">
+          <h3 id="h-par">Parámetros</h3>
+          <div id="controles"></div>
+          <p class="derivado" id="derivado"></p>
+          <button type="button" class="reset" id="reset">Restablecer parámetros iniciales</button>
+          <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="card" id="c-pun" aria-labelledby="h-pun">
+          <h3 id="h-pun">Consulta de una probabilidad puntual</h3>
+          <div class="ctl" style="margin-bottom:0">
+            <label class="name" for="in-x">Valor de <i>X</i></label>
+            <div class="ctl-row"><input type="number" id="in-x" inputmode="numeric" step="1" aria-describedby="hint-x err-x"></div>
+            <p class="hint" id="hint-x"></p>
+            <p class="err" id="err-x" role="alert"></p>
+          </div>
+          <p class="pun-res" id="pun-res" aria-live="polite"></p>
+          <p class="nota" id="pun-nota"></p>
+        </section>
+
+        <section class="card ctx" id="c-ctx" aria-labelledby="h-ctx">
+          <h3 id="h-ctx">Situación y orientaciones</h3>
+          <div id="contexto"></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" id="c-graf" aria-labelledby="h-graf">
+          <h3 id="h-graf">Función de probabilidad</h3>
+          <figure>
+            <div class="chart-box" id="grafico"></div>
+            <figcaption id="leyenda"></figcaption>
+          </figure>
+        </section>
+
+        <section class="card" id="c-res" aria-labelledby="h-res">
+          <h3 id="h-res">Resultados</h3>
+          <dl class="tiles" id="resultados"></dl>
+          <p class="nota" id="res-nota"></p>
+        </section>
+
+        <section class="card" id="c-for" aria-labelledby="h-for">
+          <h3 id="h-for">Fórmulas del modelo</h3>
+          <div id="formulas"></div>
+        </section>
+
+        <section class="card" id="c-tab" aria-labelledby="h-tab">
+          <h3 id="h-tab">Tabla de valores y probabilidades</h3>
+          <div class="tabla-wrap" id="tabla-wrap" tabindex="0" role="region" aria-labelledby="h-tab">
+            <table id="tabla"></table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="card limites" aria-labelledby="h-lim">
+    <h2 id="h-lim">Supuestos y límites del modelo</h2>
+    <p style="margin-top:10px">Para interpretar correctamente los resultados, tenga presente que:</p>
+    <ul>
+      <li><strong>Bernoulli</strong> representa un único ensayo con dos resultados posibles.</li>
+      <li><strong>Binomial</strong> supone un número fijo de ensayos independientes y una probabilidad de éxito constante.</li>
+      <li><strong>Hipergeométrica</strong> supone una población finita y un muestreo aleatorio sin reposición.</li>
+      <li><strong>Poisson</strong>, en los ejemplos de ocurrencias temporales, supone una tasa constante y ocurrencias independientes en intervalos disjuntos.</li>
+      <li>La distribución de Poisson posee soporte infinito, por lo que su representación gráfica se limita a un rango finito. El laboratorio indica la probabilidad acumulada fuera del rango representado, sin renormalizar las probabilidades.</li>
+      <li>Los rangos de los parámetros se restringen con fines didácticos.</li>
+      <li>Los modelos representan situaciones teóricas simplificadas y su utilización en situaciones reales requiere verificar los supuestos correspondientes.</li>
+      <li>El simulador representa distribuciones teóricas de probabilidad y realiza cálculos deterministas a partir de los parámetros ingresados. No genera muestras aleatorias, no realiza simulaciones de Monte Carlo ni estima parámetros a partir de datos empíricos. Su finalidad es explorar el comportamiento de los modelos probabilísticos y las relaciones entre sus parámetros y resultados.</li>
+      <li>Este laboratorio es un recurso complementario de enseñanza y no reemplaza el razonamiento estadístico ni la justificación de la selección del modelo.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Estadística I · Facultad de Ciencias Económicas · Universidad Nacional de Misiones, Argentina.</p>
+    <p>Versión 1.0, sujeta a pruebas de funcionamiento y auditoría matemática.</p>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   MOTOR MATEMÁTICO
+   Todas las probabilidades se calculan directamente con las fórmulas del
+   documento, sin redondeos intermedios. Los resultados se redondean a
+   cuatro decimales solamente al mostrarlos.
+   ===================================================================== */
+
+/* Logaritmo del factorial: tabla acumulada hasta 256 y serie de Stirling después.
+   Se usa solo para consultas puntuales de Poisson muy alejadas del rango graficado. */
+const LN_FACT = [0];
+for (let i = 1; i <= 256; i++) LN_FACT[i] = LN_FACT[i - 1] + Math.log(i);
+function lnFact(k) {
+  if (k <= 256) return LN_FACT[k];
+  return k * Math.log(k) - k + 0.5 * Math.log(2 * Math.PI * k)
+       + 1 / (12 * k) - 1 / (360 * k ** 3) + 1 / (1260 * k ** 5);
+}
+
+/* Número combinatorio exacto con enteros de precisión arbitraria (BigInt):
+   C(a,b) = a! / (b!(a-b)!), con 0! = 1. Cada paso del producto es una división exacta. */
+function combBig(a, b) {
+  if (b < 0 || b > a) return 0n;
+  if (b > a - b) b = a - b;
+  let r = 1n;
+  for (let i = 1; i <= b; i++) r = r * BigInt(a - b + i) / BigInt(i);
+  return r;
+}
+
+/* Cociente num/den de dos enteros grandes convertido a número decimal con redondeo único.
+   Se escala num para conservar al menos 64 bits significativos antes de dividir. */
+function cocienteBig(num, den) {
+  if (num === 0n) return 0;
+  const s = Math.max(den.toString(2).length - num.toString(2).length + 64, 0);
+  const q = (num << BigInt(s)) / den;
+  return Number(q) * Math.pow(2, -s);
+}
+
+/* Bernoulli: p se maneja como centésimas enteras (pc) para que q = 1 - p sea exacto. */
+function motorBernoulli(p) {
+  const pc = Math.round(p * 100);
+  const q = (100 - pc) / 100;
+  let pmf;
+  if (pc === 0) pmf = [1, 0];        // p = 0: P(X=0) = 1
+  else if (pc === 100) pmf = [0, 1]; // p = 1: P(X=1) = 1
+  else pmf = [q, pc / 100];          // P(X=0) = 1 - p ; P(X=1) = p
+  const pp = pc / 100;
+  return { lo: 0, hi: 1, pmf, E: pp, V: pp * q };
+}
+
+/* Binomial: P(X=x) = C(n,x) p^x q^(n-x), con q = 1 - p calculado, no ingresado. */
+function motorBinomial(n, p) {
+  const pc = Math.round(p * 100);
+  const pp = pc / 100, q = (100 - pc) / 100;
+  const pmf = [];
+  for (let x = 0; x <= n; x++) {
+    let v;
+    if (pc === 0) v = (x === 0) ? 1 : 0;
+    else if (pc === 100) v = (x === n) ? 1 : 0;
+    else v = Number(combBig(n, x)) * Math.pow(pp, x) * Math.pow(q, n - x);
+    pmf.push(v);
+  }
+  return { lo: 0, hi: n, pmf, E: n * pp, V: n * pp * q };
+}
+
+/* Hipergeométrica: P(X=x) = C(NE,x) C(NF,n-x) / C(N,n), con NF = N - NE.
+   Numerador y denominador son enteros exactos; solo se redondea el cociente final. */
+function motorHipergeometrica(N, NE, n) {
+  const NF = N - NE;
+  const lo = Math.max(0, n + NE - N), hi = Math.min(n, NE);
+  const den = combBig(N, n);
+  const pmf = [];
+  for (let x = lo; x <= hi; x++) pmf.push(cocienteBig(combBig(NE, x) * combBig(NF, n - x), den));
+  return { lo, hi, pmf, E: n * (NE / N), V: n * (NE / N) * (NF / N) * ((N - n) / (N - 1)) };
+}
+
+/* Poisson: P(X=x) = e^-λ λ^x / x!, generada con la recurrencia P(x) = P(x-1)·λ/x.
+   Sin factoriales ni potencias grandes: no hay desbordamientos.
+   k = menor entero no negativo con P(X≤k) ≥ 0,999999.
+   La cola P(X>k) se calcula sumando directamente los términos x = k+1, k+2, ...
+   (todos positivos), sin restar de 1. */
+function motorPoisson(lam) {
+  const terminos = [Math.exp(-lam)];
+  let acum = terminos[0], k = 0;
+  while (acum < 0.999999 && k < 100000) {
+    k++;
+    terminos.push(terminos[k - 1] * lam / k);
+    acum += terminos[k];
+  }
+  let t = terminos[k], cola = 0, x = k;
+  while (x < k + 100000) {
+    x++;
+    t = t * lam / x;
+    cola += t;
+    if (t <= cola * 1e-20) break;   // el resto de la serie es despreciable
+  }
+  return { lo: 0, hi: k, pmf: terminos, E: lam, V: lam, lam, k, acum, cola };
+}
+
+/* Probabilidad puntual de Poisson para cualquier entero no negativo x.
+   Devuelve también su logaritmo natural, para informar valores menores que el mínimo
+   número de doble precisión sin mostrar un cero falso. */
+function poissonPuntual(M, x) {
+  const lnp = -M.lam + x * Math.log(M.lam) - lnFact(x);
+  if (x <= M.k) return { p: M.pmf[x], lnp };
+  if (x <= 100000) {
+    let t = M.pmf[M.k];
+    for (let i = M.k + 1; i <= x; i++) t = t * M.lam / i;
+    return { p: t, lnp };
+  }
+  return { p: Math.exp(lnp), lnp };
+}
+
+/* =====================================================================
+   FORMATO DE NÚMEROS (coma decimal, cuatro decimales, notación científica
+   para probabilidades positivas que no pueden mostrarse con cuatro decimales)
+   ===================================================================== */
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+const sup = s => String(s).replace(/[-0-9]/g, c => SUP[c]);
+const coma = (v, d) => v.toFixed(d).replace('.', ',');
+
+function cientifica(v) {
+  const [m, e] = v.toExponential(4).split('e');
+  return m.replace('.', ',') + ' × 10' + sup(parseInt(e, 10));
+}
+function cientificaLog(ln) {
+  const l10 = ln / Math.LN10;
+  let e = Math.floor(l10), m = Math.pow(10, l10 - e);
+  if (m.toFixed(4) === '10.0000') { m = 1; e += 1; }
+  return '≈ ' + m.toFixed(4).replace('.', ',') + ' × 10' + sup(e);
+}
+function fmt(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (v === 0) return '0,0000';
+  const f = Math.abs(v).toFixed(4);
+  if (v > 0 && Number(f) === 0) return cientifica(v);
+  return (v < 0 ? '-' : '') + f.replace('.', ',');
+}
+function fmtProb(r) {            // r = { p, lnp? }
+  if (r.lnp !== undefined && (r.p === 0 || r.p < 1e-290) && Number.isFinite(r.lnp)) return cientificaLog(r.lnp);
+  return fmt(r.p);
+}
+
+/* =====================================================================
+   DEFINICIÓN DE LOS CUATRO MÓDULOS
+   ===================================================================== */
+const MODELOS = {
+  bernoulli: {
+    nombre: 'Distribución de Bernoulli',
+    corto: 'Bernoulli',
+    ini: { p: 0.5 },
+    params: [
+      { k: 'p', label: 'Probabilidad de éxito (<i>p</i>)', sim: '<i>p</i>', min: 0, max: 1, step: 0.01, dec: 2 }
+    ],
+    situacion: 'Un cliente realiza o no una compra en un establecimiento comercial.',
+    interp: '<i>p</i> es la probabilidad de que el cliente realice la compra (éxito); <i>X</i> = 1 si compra y <i>X</i> = 0 si no compra.',
+    supuestos: 'Un único ensayo con dos resultados posibles.',
+    pregunta: '¿Para qué valor de la probabilidad de compra es máxima la varianza? ¿Qué sucede cuando dicha probabilidad se aproxima a cero o a uno?'
+  },
+  binomial: {
+    nombre: 'Distribución Binomial',
+    corto: 'Binomial',
+    ini: { n: 10, p: 0.5 },
+    params: [
+      { k: 'n', label: 'Número de ensayos (<i>n</i>)', sim: '<i>n</i>', min: 1, max: 50, int: true },
+      { k: 'p', label: 'Probabilidad de éxito (<i>p</i>)', sim: '<i>p</i>', min: 0, max: 1, step: 0.01, dec: 2 }
+    ],
+    situacion: 'Cantidad de clientes que realizan una compra entre un número fijo de clientes, suponiendo decisiones independientes y una probabilidad de compra constante.',
+    interp: '<i>n</i> es la cantidad de clientes considerados; <i>p</i> es la probabilidad de compra de cada cliente; <i>X</i> es la cantidad de clientes que compran.',
+    supuestos: 'Número fijo de ensayos independientes y probabilidad de éxito constante.',
+    pregunta: '¿Cómo se modifica la distribución de probabilidad, la esperanza matemática y la varianza cuando aumenta la probabilidad de éxito y se mantiene constante el número de ensayos?'
+  },
+  hipergeometrica: {
+    nombre: 'Distribución Hipergeométrica',
+    corto: 'Hipergeométrica',
+    ini: { N: 20, NE: 10, n: 5 },
+    params: [
+      { k: 'N', label: 'Tamaño de la población (<i>N</i>)', sim: '<i>N</i>', min: 2, max: 100, int: true },
+      { k: 'NE', label: 'Cantidad de éxitos en la población (<i>N</i><sub>E</sub>)', sim: '<i>N</i><sub>E</sub>', min: 0, max: s => s.N, int: true },
+      { k: 'n', label: 'Tamaño de la muestra (<i>n</i>)', sim: '<i>n</i>', min: 1, max: s => s.N, int: true }
+    ],
+    situacion: 'Cantidad de comprobantes con errores detectados en una muestra aleatoria extraída sin reposición de un conjunto de comprobantes contables.',
+    interp: '<i>N</i> es la cantidad de comprobantes del conjunto; <i>N</i><sub>E</sub> es la cantidad de comprobantes con error (éxitos); <i>n</i> es la cantidad de comprobantes de la muestra; <i>X</i> es la cantidad de comprobantes con error hallados en la muestra.',
+    supuestos: 'Población finita y muestreo aleatorio sin reposición.',
+    pregunta: '¿Qué sucede con la varianza cuando el tamaño de la muestra se aproxima al tamaño de la población? ¿Cómo se explica este comportamiento?'
+  },
+  poisson: {
+    nombre: 'Distribución de Poisson',
+    corto: 'Poisson',
+    ini: { lam: 5 },
+    params: [
+      { k: 'lam', label: 'Número esperado de ocurrencias por intervalo (<i>λ</i>)', sim: '<i>λ</i>', min: 0.1, max: 20, step: 0.1, dec: 1 }
+    ],
+    situacion: 'Cantidad de clientes que llegan a un establecimiento comercial durante un intervalo de tiempo determinado, suponiendo una tasa constante y un proceso de Poisson.',
+    interp: '<i>λ</i> es la cantidad esperada de llegadas de clientes por intervalo; <i>X</i> es la cantidad de clientes que llegan en un intervalo.',
+    supuestos: 'Tasa constante y ocurrencias independientes en intervalos disjuntos (en los ejemplos de ocurrencias temporales).',
+    pregunta: '¿Cómo se modifica la forma de la distribución cuando aumenta la cantidad esperada de llegadas por intervalo? ¿Qué relación se observa entre la esperanza matemática y la varianza?'
+  }
+};
+
+/* =====================================================================
+   FÓRMULAS (MathML nativo, sin bibliotecas)
+   ===================================================================== */
+const mi = s => `<mi>${s}</mi>`, mn = s => `<mn>${s}</mn>`,
+      mo = s => (s === '(' || s === ')') ? `<mo lspace="0" rspace="0">${s}</mo>` : `<mo>${s}</mo>`;
+const row = (...a) => `<mrow>${a.join('')}</mrow>`;
+const sb = (a, b) => `<msub>${a}${b}</msub>`;
+const sp = (a, b) => `<msup>${a}${b}</msup>`;
+const fr = (a, b) => `<mfrac>${a}${b}</mfrac>`;
+const comb = (a, b) => row(mo('('), `<mfrac linethickness="0">${a}${b}</mfrac>`, mo(')'));
+const esp = '<mspace width="0.25em"></mspace>';
+const mat = (...a) => `<math display="block" aria-hidden="false">${a.join('')}</math>`;
+const PX = arg => row(mi('P'), mo('('), mi('X'), mo('='), arg, mo(')'));
+const EX = row(mi('E'), mo('('), mi('X'), mo(')'));
+const VX = row(mi('V'), mo('('), mi('X'), mo(')'));
+const NE_ = sb(mi('N'), mi('E')), NF_ = sb(mi('N'), mi('F')), x0 = sb(mi('x'), mn('0'));
+const inl = (...a) => `<math>${a.join('')}</math>`;
+
+function fila(etiqueta, cuerpo) {
+  return `<div class="frow"><div class="flabel">${etiqueta}</div><div class="fbody">${cuerpo}</div></div>`;
+}
+const DEF_COMB = `<p class="nota">En estas expresiones, ${inl(comb(mi('a'), mi('b')), mo('='), mi('C'), mo('('), mi('a'), mo(','), mi('b'), mo(')'), mo('='), fr(row(mi('a'), mo('!')), row(mi('b'), mo('!'), mo('('), mi('a'), mo('−'), mi('b'), mo(')'), mo('!'))))} es el número combinatorio «<i>a</i> sobre <i>b</i>», definido para enteros con 0 ≤ <i>b</i> ≤ <i>a</i>, considerando 0! = 1.</p>`;
+
+function formulasHTML(m) {
+  if (m === 'bernoulli') return [
+    fila('Función de probabilidad', mat(row(PX(mn('0')), mo('='), mn('1'), mo('−'), mi('p'))) + mat(row(PX(mn('1')), mo('='), mi('p')))),
+    fila('Esperanza matemática', mat(row(EX, mo('='), mi('p')))),
+    fila('Varianza', mat(row(VX, mo('='), mi('p'), mo('('), mn('1'), mo('−'), mi('p'), mo(')')))),
+    fila('Soporte', `<p>${inl(mi('X'), mo('∈'), mo('{'), mn('0'), mo(','), mn('1'), mo('}'))}. Casos extremos: si ${inl(mi('p'), mo('='), mn('0'))}, la probabilidad de ${inl(mi('X'), mo('='), mn('0'))} es 1; si ${inl(mi('p'), mo('='), mn('1'))}, la probabilidad de ${inl(mi('X'), mo('='), mn('1'))} es 1; los demás valores tienen probabilidad 0.</p>`)
+  ].join('');
+  if (m === 'binomial') return [
+    fila('Función de probabilidad', mat(row(PX(x0), mo('='), comb(mi('n'), x0), sp(mi('p'), x0), sp(mi('q'), row(mi('n'), mo('−'), x0))))
+      + `<p class="nota">Donde ${inl(mi('q'), mo('='), mn('1'), mo('−'), mi('p'))} es la probabilidad de fracaso; se calcula automáticamente a partir de <i>p</i>.</p>`),
+    fila('Esperanza matemática', mat(row(EX, mo('='), mi('n'), mi('p')))),
+    fila('Varianza', mat(row(VX, mo('='), mi('n'), mi('p'), mo('('), mn('1'), mo('−'), mi('p'), mo(')')))),
+    fila('Soporte', `<p>${inl(mi('X'))} entero entre 0 y ${inl(mi('n'))}. Casos extremos: si ${inl(mi('p'), mo('='), mn('0'))}, la probabilidad de ${inl(mi('X'), mo('='), mn('0'))} es 1; si ${inl(mi('p'), mo('='), mn('1'))}, la probabilidad de ${inl(mi('X'), mo('='), mi('n'))} es 1; los demás valores tienen probabilidad 0.</p>`),
+    fila('Combinatorio', DEF_COMB)
+  ].join('');
+  if (m === 'hipergeometrica') return [
+    fila('Función de probabilidad', mat(row(PX(x0), mo('='), fr(row(comb(NE_, x0), comb(NF_, row(mi('n'), mo('−'), x0))), comb(mi('N'), mi('n')))))
+      + `<p class="nota">Donde ${inl(NE_)} es la cantidad de éxitos en la población y ${inl(NF_)} la cantidad de fracasos, con ${inl(NF_, mo('='), mi('N'), mo('−'), NE_)}; este valor se actualiza automáticamente.</p>`),
+    fila('Esperanza matemática', mat(row(EX, mo('='), mi('n'), fr(NE_, mi('N'))))),
+    fila('Varianza', mat(row(VX, mo('='), mi('n'), fr(NE_, mi('N')), esp, fr(NF_, mi('N')), esp, fr(row(mi('N'), mo('−'), mi('n')), row(mi('N'), mo('−'), mn('1')))))),
+    fila('Soporte', `<p>${inl(mi('X'))} entero entre ${inl(mi('max'), mo('('), mn('0'), mo(','), mi('n'), mo('+'), NE_, mo('−'), mi('N'), mo(')'))} y ${inl(mi('min'), mo('('), mi('n'), mo(','), NE_, mo(')'))}.</p>`),
+    fila('Combinatorio', DEF_COMB)
+  ].join('');
+  return [
+    fila('Función de probabilidad', mat(row(PX(mi('k')), mo('='), fr(row(sp(mi('e'), row(mo('−'), mi('λ'))), mo('·'), sp(mi('λ'), mi('k'))), row(mi('k'), mo('!')))))),
+    fila('Esperanza matemática', mat(row(EX, mo('='), mi('λ')))),
+    fila('Varianza', mat(row(VX, mo('='), mi('λ')))),
+    fila('Soporte', `<p>Enteros no negativos.</p>`),
+    fila('Cola no representada', mat(row(mi('P'), mo('('), mi('X'), mo('&gt;'), mi('k'), mo(')'), mo('='), mn('1'), mo('−'),
+      `<munderover>${mo('∑')}${row(mi('x'), mo('='), mn('0'))}${mi('k')}</munderover>`,
+      fr(row(sp(mi('e'), row(mo('−'), mi('λ'))), mo('·'), sp(mi('λ'), mi('x'))), row(mi('x'), mo('!')))))
+      + `<p class="nota">Aquí <i>k</i> es el menor entero no negativo tal que ${inl(mi('P'), mo('('), mi('X'), mo('≤'), mi('k'), mo(')'), mo('≥'), mn('0,999999'))}. Para evitar la pérdida de precisión de la resta, el valor se obtiene sumando directamente los términos con ${inl(mi('x'), mo('&gt;'), mi('k'))}, lo que es matemáticamente equivalente.</p>`)
+  ].join('');
+}
+
+/* =====================================================================
+   ESTADO E INTERFAZ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+let modelo = 'bernoulli';
+const estado = {}, xSel = {};
+for (const k in MODELOS) { estado[k] = Object.assign({}, MODELOS[k].ini); xSel[k] = null; }
+let ctl = {};   // referencias a los controles del módulo activo
+
+function calcular(m, st) {
+  if (m === 'bernoulli') return motorBernoulli(st.p);
+  if (m === 'binomial') return motorBinomial(st.n, st.p);
+  if (m === 'hipergeometrica') return motorHipergeometrica(st.N, st.NE, st.n);
+  return motorPoisson(st.lam);
+}
+
+function maxDe(def, st) { return typeof def.max === 'function' ? def.max(st) : def.max; }
+function numTxt(def, v) { return def.int ? String(v) : coma(v, def.dec); }
+
+/* Validación de un valor ingresado. Devuelve { ok, val, msg }. */
+function validar(def, crudo, st) {
+  if (crudo.trim() === '') return { ok: false, msg: 'Ingrese un valor numérico.' };
+  const v = Number(crudo);
+  if (!Number.isFinite(v)) return { ok: false, msg: 'Ingrese un valor numérico.' };
+  const mn = def.min, mx = maxDe(def, st);
+  if (def.int && !Number.isInteger(v)) return { ok: false, msg: `${def.sim} debe ser un número entero.` };
+  if (v < mn || v > mx) return { ok: false, msg: `${def.sim} debe estar entre ${numTxt(def, mn)} y ${numTxt(def, mx)}.` };
+  if (!def.int) {
+    const r = v / def.step;
+    if (Math.abs(r - Math.round(r)) > 1e-6) return { ok: false, msg: `${def.sim} debe ser un múltiplo de ${coma(def.step, def.dec)}.` };
+    return { ok: true, val: Number((Math.round(r) * def.step).toFixed(def.dec)) };
+  }
+  return { ok: true, val: v };
+}
+
+function aviso(msgs) { $('#aviso').innerHTML = msgs.join(' '); }
+
+function marcar(c, msg) {
+  c.err.innerHTML = msg || '';
+  if (msg) c.num.setAttribute('aria-invalid', 'true'); else c.num.removeAttribute('aria-invalid');
+}
+
+/* ---------- Controles de parámetros ---------- */
+function construirControles() {
+  const cont = $('#controles');
+  cont.textContent = '';
+  ctl = {};
+  MODELOS[modelo].params.forEach(def => {
+    const id = 'p-' + def.k;
+    const plano = def.label.replace(/<[^>]+>/g, '');
+    const div = document.createElement('div');
+    div.className = 'ctl';
+    div.innerHTML =
+      `<label class="name" for="in-${id}">${def.label}</label>` +
+      `<div class="ctl-row"><input type="range" id="rg-${id}" aria-label="${plano} (control deslizante)">` +
+      `<input type="number" id="in-${id}" inputmode="${def.int ? 'numeric' : 'decimal'}" aria-describedby="hint-${id} err-${id}"></div>` +
+      `<p class="hint" id="hint-${id}"></p><p class="err" id="err-${id}" role="alert"></p>`;
+    cont.appendChild(div);
+    const c = { def, rg: div.querySelector('input[type=range]'), num: div.querySelector('input[type=number]'),
+                hint: div.querySelector('.hint'), err: div.querySelector('.err') };
+    ctl[def.k] = c;
+    c.rg.step = c.num.step = def.int ? 1 : def.step;
+
+    c.rg.addEventListener('input', () => { marcar(c, ''); aplicar(def.k, Number(c.rg.value), false); });
+    c.num.addEventListener('input', () => {
+      const r = validar(def, c.num.value, estado[modelo]);
+      if (!r.ok) { marcar(c, r.msg); return; }
+      marcar(c, ''); aplicar(def.k, r.val, true);
+    });
+    c.num.addEventListener('change', () => {
+      const r = validar(def, c.num.value, estado[modelo]);
+      if (!r.ok) {
+        c.num.value = String(estado[modelo][def.k]);
+        marcar(c, '');
+        aviso([`El valor ingresado no era admisible. Se mantiene ${def.sim} = ${numTxt(def, estado[modelo][def.k])}.`]);
+      }
+    });
+  });
+  sincronizar(null);
+}
+
+function sincronizar(excepto) {
+  const st = estado[modelo];
+  MODELOS[modelo].params.forEach(def => {
+    const c = ctl[def.k], mx = maxDe(def, st);
+    c.rg.min = c.num.min = def.min;
+    c.rg.max = c.num.max = mx;
+    c.rg.value = st[def.k];
+    if (def.k !== excepto) c.num.value = String(st[def.k]);
+    c.hint.textContent = `Valores ${def.int ? 'enteros ' : ''}entre ${numTxt(def, def.min)} y ${numTxt(def, mx)}` +
+      (def.int ? '.' : `, con incremento de ${coma(def.step, def.dec)}.`);
+  });
+  const d = $('#derivado');
+  if (modelo === 'binomial') d.innerHTML = `Probabilidad de fracaso: <i>q</i> = 1 − <i>p</i> = ${coma(1 - st.p, 2)} (calculada automáticamente).`;
+  else if (modelo === 'hipergeometrica') d.innerHTML = `Cantidad de fracasos en la población: <i>N</i><sub>F</sub> = <i>N</i> − <i>N</i><sub>E</sub> = ${st.N - st.NE} (calculada automáticamente).`;
+  else d.innerHTML = '';
+}
+
+/* Aplica un cambio de parámetro ya validado. */
+function aplicar(k, val, desdeCampo) {
+  const st = estado[modelo], msgs = [];
+  st[k] = val;
+  if (modelo === 'hipergeometrica' && k === 'N') {
+    if (st.NE > val) { st.NE = val; msgs.push(`Al modificar <i>N</i>, <i>N</i><sub>E</sub> superaba el máximo admisible y se ajustó a ${val}.`); marcar(ctl.NE, ''); }
+    if (st.n > val) { st.n = val; msgs.push(`Al modificar <i>N</i>, <i>n</i> superaba el máximo admisible y se ajustó a ${val}.`); marcar(ctl.n, ''); }
+  }
+  sincronizar(desdeCampo ? k : null);
+  render(msgs);
+}
+
+/* ---------- Consulta puntual ---------- */
+let defX = null;
+function xDefecto(M) {
+  const v = Math.round(M.E);
+  return Math.min(Math.max(v, M.lo), M.hi);
+}
+
+function render(msgs) {
+  msgs = msgs || [];
+  const m = modelo, st = estado[m], cfg = MODELOS[m];
+  const M = calcular(m, st);
+  const esP = m === 'poisson';
+
+  /* valor de X seleccionado: se conserva si respeta el soporte */
+  const limHi = esP ? 1e9 : M.hi;
+  if (xSel[m] === null) xSel[m] = xDefecto(M);
+  if (xSel[m] < M.lo || xSel[m] > limHi) {
+    const nuevo = Math.min(Math.max(xSel[m], M.lo), limHi);
+    msgs.push(`El valor consultado de <i>X</i> quedó fuera del soporte y se ajustó a ${nuevo}.`);
+    xSel[m] = nuevo;
+  }
+  const xs = xSel[m];
+  defX = { min: M.lo, max: limHi, int: true, sim: '<i>X</i>' };
+
+  if (document.activeElement !== $('#in-x')) $('#in-x').value = String(xs);
+  $('#in-x').min = M.lo; if (esP) $('#in-x').removeAttribute('max'); else $('#in-x').max = M.hi;
+  $('#hint-x').innerHTML = esP
+    ? 'Soporte: enteros no negativos (se admiten valores hasta 10⁹), incluso fuera del rango graficado.'
+    : `Soporte: <i>X</i> entero entre ${M.lo} y ${M.hi}.`;
+
+  aviso(msgs);
+  dibujarGrafico(M, xs, esP);
+  mostrarResultados(M, esP);
+  mostrarTabla(M, xs, esP);
+  mostrarPuntual(M, xs, esP);
+
+  const par = Object.keys(st).map(k => {
+    const def = cfg.params.find(d => d.k === k);
+    return `${def.sim.replace(/<[^>]+>/g, '')} = ${numTxt(def, st[k])}`;
+  });
+  $('#leyenda').innerHTML = `${cfg.corto}: ${cfg.params.map(d => `${d.sim} = ${numTxt(d, st[d.k])}`).join('; ')}. ` +
+    `<span class="swatch"></span>Barra naranja: valor de <i>X</i> consultado.`;
+}
+
+/* ---------- Gráfico de barras (SVG, eje vertical fijo entre 0 y 1) ---------- */
+function dibujarGrafico(M, xs, esP) {
+  const W = 760, H = 400, ml = 72, mr = 20, mt = 16, mb = 64;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const n = M.hi - M.lo + 1, banda = pw / n, bw = Math.min(banda * 0.72, 64);
+  const yp = p => mt + ph * (1 - p);
+  let s = '';
+  for (let i = 0; i <= 10; i++) {
+    const p = i / 10, y = yp(p);
+    s += `<line class="grid" x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}"/>`;
+    s += `<text class="tick" x="${ml - 8}" y="${y + 4}" text-anchor="end">${coma(p, 1)}</text>`;
+  }
+  M.pmf.forEach((p, i) => {
+    const x = M.lo + i, cx = ml + banda * (i + 0.5);
+    const h = ph * p;
+    const f = esP ? fmtProb(poissonPuntual(M, x)) : fmt(p);
+    s += `<rect class="bar${x === xs ? ' sel' : ''}" x="${cx - bw / 2}" y="${mt + ph - h}" width="${bw}" height="${h}"/>`;
+    s += `<rect x="${ml + banda * i}" y="${mt}" width="${banda}" height="${ph}" fill="transparent"><title>X = ${x}: P = ${f}</title></rect>`;
+  });
+  s += `<line class="axis" x1="${ml}" x2="${W - mr}" y1="${yp(0)}" y2="${yp(0)}"/>`;
+  s += `<line class="axis" x1="${ml}" x2="${ml}" y1="${mt}" y2="${yp(0)}"/>`;
+  const need = Math.ceil(26 / banda);
+  const paso = [1, 2, 5, 10, 20, 50].find(v => v >= need) || 100;
+  for (let i = 0; i < n; i++) {
+    const x = M.lo + i;
+    if (x % paso !== 0) continue;
+    const cx = ml + banda * (i + 0.5);
+    s += `<line class="axis" x1="${cx}" x2="${cx}" y1="${yp(0)}" y2="${yp(0) + 5}"/>`;
+    s += `<text class="tick" x="${cx}" y="${yp(0) + 20}" text-anchor="middle">${x}</text>`;
+  }
+  s += `<text class="atitle" x="${ml + pw / 2}" y="${H - 12}" text-anchor="middle">X</text>`;
+  s += `<text class="atitle" transform="rotate(-90)" x="${-(mt + ph / 2)}" y="18" text-anchor="middle">P(X=x₀)</text>`;
+  const desc = `Gráfico de barras de la función de probabilidad. Eje horizontal: X, valores enteros de ${M.lo} a ${M.hi}. ` +
+               `Eje vertical: P(X=x₀), escala fija de 0 a 1. Los valores exactos están en la tabla.`;
+  $('#grafico').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${desc}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+}
+
+/* ---------- Resultados ---------- */
+function mostrarResultados(M, esP) {
+  const t = (rot, val, cls) => `<div class="tile"><dt>${rot}</dt><dd${cls ? ` class="${cls}"` : ''}>${val}</dd></div>`;
+  let h = t('Esperanza matemática <i>E</i>(<i>X</i>)', fmt(M.E)) + t('Varianza <i>V</i>(<i>X</i>)', fmt(M.V));
+  if (modelo === 'bernoulli') h += t('Soporte', '<i>X</i> ∈ {0, 1}', 'txt');
+  else if (esP) h += t('Soporte', 'Enteros no negativos', 'txt');
+  else h += t('Soporte', `<i>X</i> entero entre ${M.lo} y ${M.hi}`, 'txt');
+  if (esP) {
+    h += t('Valores representados', `<i>X</i> = 0, 1, …, <i>k</i> con <i>k</i> = ${M.k}`, 'txt');
+    h += t('Probabilidad acumulada representada <i>P</i>(<i>X</i> ≤ <i>k</i>)', fmt(M.acum));
+    h += t('Cola no representada <i>P</i>(<i>X</i> &gt; <i>k</i>)', fmt(M.cola));
+  }
+  $('#resultados').innerHTML = h;
+  $('#res-nota').textContent = esP
+    ? 'Las probabilidades representadas no se renormalizan: la probabilidad que queda fuera del rango graficado se informa como cola no representada.'
+    : 'Los valores se calculan sin redondeos intermedios y se muestran con cuatro decimales.';
+}
+
+/* ---------- Tabla ---------- */
+function mostrarTabla(M, xs, esP) {
+  let h = `<caption>Valores de <i>X</i> y sus probabilidades (cuatro decimales).</caption>` +
+          `<thead><tr><th scope="col">Valor de <i>X</i></th><th scope="col">Probabilidad</th></tr></thead><tbody>`;
+  M.pmf.forEach((p, i) => {
+    const x = M.lo + i;
+    h += `<tr${x === xs ? ' class="sel"' : ''}><th scope="row">${x}</th><td>${fmt(p)}</td></tr>`;
+  });
+  if (esP) h += `<tr class="cola"><th scope="row"><i>X</i> &gt; ${M.k} (cola no representada)</th><td>${fmt(M.cola)}</td></tr>`;
+  h += '</tbody>';
+  $('#tabla').innerHTML = h;
+}
+
+/* ---------- Consulta puntual ---------- */
+function mostrarPuntual(M, xs, esP) {
+  const r = esP ? poissonPuntual(M, xs) : { p: M.pmf[xs - M.lo] };
+  $('#pun-res').innerHTML = `<i>P</i>(<i>X</i> = ${xs}) = ${fmtProb(r)}`;
+  $('#pun-nota').textContent = esP
+    ? (xs <= M.k ? `Valor dentro del rango representado (0 a ${M.k}).` : `Valor fuera del rango representado (0 a ${M.k}); no aparece en el gráfico ni en la tabla.`)
+    : '';
+}
+
+/* ---------- Contexto pedagógico ---------- */
+function mostrarContexto() {
+  const c = MODELOS[modelo];
+  $('#contexto').innerHTML =
+    `<h4>Situación</h4><p>${c.situacion}</p>` +
+    `<h4>Interpretación de los parámetros</h4><p>${c.interp}</p>` +
+    `<h4>Supuestos de aplicación</h4><p>${c.supuestos}</p>` +
+    `<h4>Pregunta orientadora</h4><p class="pregunta">${c.pregunta}</p>` +
+    `<h4>Secuencia de exploración</h4><ol class="secuencia">` +
+    `<li><strong>Predicción:</strong> antes de modificar los parámetros, formule por escrito qué espera que ocurra con la distribución, la esperanza matemática y la varianza.</li>` +
+    `<li><strong>Experimentación:</strong> modifique los parámetros y observe los resultados obtenidos.</li>` +
+    `<li><strong>Contraste:</strong> explique las diferencias entre su predicción inicial y el comportamiento del modelo.</li>` +
+    `<li><strong>Conclusiones:</strong> elabore sus conclusiones y compárelas con los supuestos del modelo.</li></ol>`;
+}
+
+/* ---------- Cambio de módulo ---------- */
+function cambiarModelo(m) {
+  modelo = m;
+  $('#mod-titulo').textContent = MODELOS[m].nombre;
+  $('#formulas').innerHTML = formulasHTML(m);
+  mostrarContexto();
+  construirControles();
+  $('#err-x').textContent = ''; $('#in-x').removeAttribute('aria-invalid');
+  render([]);
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll('input[name="modelo"]').forEach(r =>
+  r.addEventListener('change', () => { if (r.checked) cambiarModelo(r.value); }));
+
+$('#reset').addEventListener('click', () => {
+  estado[modelo] = Object.assign({}, MODELOS[modelo].ini);
+  xSel[modelo] = null;
+  construirControles();
+  $('#err-x').textContent = ''; $('#in-x').removeAttribute('aria-invalid');
+  render([]);
+  aviso(['Se restablecieron los parámetros iniciales.']);
+});
+
+$('#in-x').addEventListener('input', () => {
+  const inp = $('#in-x'), err = $('#err-x');
+  let r;
+  if (modelo === 'poisson') {
+    const v = Number(inp.value);
+    if (inp.value.trim() === '' || !Number.isFinite(v)) r = { ok: false, msg: 'Ingrese un valor numérico.' };
+    else if (!Number.isInteger(v) || v < 0 || v > 1e9) r = { ok: false, msg: 'X debe ser un entero no negativo (se admiten valores hasta 10⁹).' };
+    else r = { ok: true, val: v };
+  } else {
+    const M = calcular(modelo, estado[modelo]);
+    r = validar({ min: M.lo, max: M.hi, int: true, sim: 'X' }, inp.value, estado[modelo]);
+  }
+  if (!r.ok) { err.textContent = r.msg; inp.setAttribute('aria-invalid', 'true'); return; }
+  err.textContent = ''; inp.removeAttribute('aria-invalid');
+  xSel[modelo] = r.val;
+  render([]);
+});
+$('#in-x').addEventListener('change', () => {
+  const inp = $('#in-x');
+  if (inp.getAttribute('aria-invalid') === 'true') {
+    inp.value = String(xSel[modelo]);
+    inp.removeAttribute('aria-invalid'); $('#err-x').textContent = '';
+    aviso([`El valor de X ingresado no era admisible. Se mantiene X = ${xSel[modelo]}.`]);
+  }
+});
+
+cambiarModelo('bernoulli');
+</script>
+
+
+</body></html>
